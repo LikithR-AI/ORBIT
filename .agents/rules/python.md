@@ -1,7 +1,7 @@
 ---
 trigger: glob
-globs:
-  - "backend/**/*.py"
+description: "Python coding standards for backend Python files."
+globs: "backend/**/*.py"
 ---
 
 # Python Development Rules

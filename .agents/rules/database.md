@@ -1,10 +1,7 @@
 ---
 trigger: glob
-globs:
-  - "backend/**/*database*"
-  - "backend/**/*repository*"
-  - "backend/**/*.sql"
-  - "backend/**/*migration*"
+description: "Database integrity and migration standards."
+globs: "backend/**/*database*, backend/**/*repository*, backend/**/*.sql, backend/**/*migration*"
 ---
 
 # Database Rules

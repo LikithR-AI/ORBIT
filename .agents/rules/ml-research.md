@@ -1,9 +1,7 @@
 ---
 trigger: glob
-globs:
-  - "research/**/*"
-  - "backend/**/*model*"
-  - "backend/**/*detector*"
+description: "Scientific integrity and reproducibility for ML research."
+globs: "research/**/*, backend/**/*model*, backend/**/*detector*"
 ---
 
 # Machine Learning and Research Rules

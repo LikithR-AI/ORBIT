@@ -1,9 +1,7 @@
 ---
 trigger: glob
-globs:
-  - "tests/**/*"
-  - "**/*test*"
-  - "**/*spec*"
+description: "Testing standards for project tests and test files."
+globs: "tests/**/*, **/*test*, **/*spec*"
 ---
 
 # Testing Rules

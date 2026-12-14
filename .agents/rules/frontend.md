@@ -1,7 +1,7 @@
 ---
 trigger: glob
-globs:
-  - "frontend/**/*"
+description: "Frontend development standards for frontend files."
+globs: "frontend/**/*"
 ---
 
 # Frontend Development Rules

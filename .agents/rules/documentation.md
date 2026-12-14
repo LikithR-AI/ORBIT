@@ -1,9 +1,7 @@
 ---
 trigger: glob
-globs:
-  - "docs/**/*.md"
-  - "planning/**/*.md"
-  - "README.md"
+description: "Documentation standards for project documentation."
+globs: "docs/**/*.md, planning/**/*.md, README.md"
 ---
 
 # Documentation Rules
