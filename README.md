@@ -12,12 +12,17 @@ Project initialization and planning.
 
 ## Documentation
 
-- Project Overview: docs/PROJECT_OVERVIEW.md
-- Requirements: docs/REQUIREMENTS.md
-- Architecture: docs/ARCHITECTURE.md
-- Data Strategy: docs/DATA_STRATEGY.md
-- Research Plan: docs/RESEARCH_PLAN.md
-- Decisions: docs/DECISIONS.md
+### Project Documentation
+- [Project Overview](docs/PROJECT_OVERVIEW.md)
+- [Requirements](docs/REQUIREMENTS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Data Strategy](docs/DATA_STRATEGY.md)
+- [Research Plan](docs/RESEARCH_PLAN.md)
+- [Decisions](docs/DECISIONS.md)
+
+### Planning and Tracking
+- [Implementation Plan](planning/IMPLEMENTATION_PLAN.md)
+- [Task Tracker](planning/TASK_TRACKER.md)
 
 ## Development Principles
 
