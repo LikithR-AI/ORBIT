@@ -12,7 +12,7 @@ Status: Pending requirements analysis.
 - **FR-4 Anomaly Detection [Confirmed]:** The system shall detect anomalous telemetry segments using documented, reproducible analytical or machine learning methods without modifying raw input data.
 - **FR-5 Anomaly Severity and Confidence Reporting [Confirmed]:** For each detected anomaly, the system shall report a severity level, a confidence or uncertainty indicator, and the distinction between abnormal telemetry behaviour and a confirmed failure.
 - **FR-6 Subsystem Health Assessment [Proposed]:** The system shall aggregate channel-level anomalies into subsystem-level health summaries with explicit attribution to underlying telemetry evidence.
-- **FR-7 Incident Grouping and Correlation [Proposed]:** The system shall group temporally or functionally related anomalies into candidate incidents and highlight cross-channel correlations for engineer review.
+- **FR-7 Incident Grouping and Correlation [Proposed]:** The system shall group temporally or functionally related anomalies into candidate incidents and highlight cross-channel correlations for engineer review. *(Per `DEC-M1`, on SMAP/MSL—pending Phase 1 verification of independent channel files and absence of shared clock metadata—`FR-7` is scoped to within-channel temporal grouping and command-conditioned detection (`Ridge-ARX`); cross-channel correlation is deferred until a time-synchronized multivariate dataset is validated.)*
 - **FR-8 Evidence-Based Analysis Reports [Confirmed]:** The system shall generate structured analysis reports linking every finding to specific telemetry intervals, channel values, analytical method parameters, and known limitations.
 
 ## Non-Functional Requirements
@@ -46,6 +46,7 @@ Status: Pending requirements analysis.
 - **AC-3 Evidence Traceability:** Every anomaly and report finding includes traceable references to specific channel IDs, timestamp ranges, and uncertainty/confidence indicators.
 - **AC-4 Non-Destructive Processing:** Raw telemetry files remain unmodified after ingestion and preprocessing.
 - **AC-5 Safety Boundary:** Static and runtime checks confirm the absence of spacecraft commanding or external actuation interfaces.
+- **AC-6 Evaluation Integrity (`DEC-M2`–`DEC-M6`):** Evaluation pipelines prohibit Point Adjustment (PA), separate Causal (Mode A) from Offline (Mode B) grouping results, preserve and dual-report original ($M_{\text{orig}}$) and coalesced ($M$) ground-truth event counts, and enforce strictly lagged ($\ell \ge 1$) command conditioning.
 
 ## Out of Scope
 
