@@ -1,6 +1,6 @@
 # ORBIT — System Requirements
 
-Status: Pending requirements analysis.
+Status: Synthetic-Data MVP authorized (`ADR-0005`); real NASA dataset requirements deferred.
 
 ## Functional Requirements
 

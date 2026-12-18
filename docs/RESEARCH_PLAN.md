@@ -1,6 +1,6 @@
 # ORBIT — Research Plan
 
-Status: Pending research design.
+Status: Synthetic-Data MVP authorized (`ADR-0005`); empirical NASA validation deferred (`DEC-M1`–`DEC-M7` preserved).
 
 *Note: All research questions, methodologies, and baseline candidates below are **proposed** for the initial NASA-based telemetry prototype. No final dataset has been selected, and no experimental results exist yet.*
 
@@ -85,7 +85,7 @@ All experiments will enforce end-to-end reproducibility:
 
 ## Limitations
 
-- **Dataset-Specific Behaviour & Unverified Upstream Claims:** Findings on a single NASA dataset may reflect mission-specific operational modes and sensor characteristics. Published SMAP/MSL claims (e.g., `[-1, 1]` test-set pre-scaling and `P-2` duplicate rows) remain **unverified locally pending Phase 1 audit**.
+- **Dataset-Specific Behaviour & Phase 1A / Phase 1B Verification Status:** Findings on a single NASA dataset reflect mission-specific operational modes and sensor characteristics. Phase 1A audit confirmed: (a) `P-2` duplicate conflicting overlapping intervals in `labeled_anomalies.csv` (excluded from primary channel-level aggregates, with a separated coalesced-union sensitivity analysis and preserved original provenance); (b) `496,444` published evaluated values (including `P-2` twice) vs. `488,495` unique-channel evaluated values from the audited results CSV (distinguished explicitly without silent substitution); (c) verified Telemanom code behaviour (no array normalization, training-window shuffle leakage, noncausal test-window threshold optimization) distinct from README-documented test-set min/max scaling; (d) particularly short implied training lengths for `D-12` and `T-9` (requiring per-baseline and per-$\alpha$ feasibility verification in Phase 1B, with unsupported combinations excluded from primary claims); and (e) inability of the SMAP/MSL distributed benchmark to presently support verified synchronized cross-channel analysis or physical root-cause attribution (preserved as dataset limitations, not universal limitations of spacecraft telemetry research). Actual array scaling bounds remain **unverified locally** pending future authorized dataset acquisition and Phase 1B empirical execution (currently **Phase 1B preparation only is authorized; dataset acquisition and empirical execution are NOT AUTHORIZED**).
 - **Label Quality:** Incomplete or noisy anomaly annotations can affect both supervised evaluation and false-positive accounting.
 - **Generalization:** Prototype results cannot be assumed to generalize to other spacecraft without independent validation.
 - **Computational Constraints:** Local workstation resources limit large-scale hyperparameter sweeps or heavy deep-learning architectures in the initial phase.

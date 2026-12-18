@@ -1,6 +1,6 @@
 # ORBIT — System Architecture
 
-Status: Pending architecture approval.
+Status: Synthetic-Data MVP authorized (`ADR-0005`); full NASA-dataset architecture pending empirical phase.
 
 *Note: All components, data flows, and technology choices described below are **proposed** for the initial NASA-based telemetry research prototype and remain pending formal architecture approval.*
 

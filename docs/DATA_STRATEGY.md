@@ -35,18 +35,23 @@ The final dataset will be selected only after a structured validation review:
   - Authoritative source URL and repository identifier.
   - Dataset version or release tag.
   - Retrieval date and operator/environment metadata.
-  - Cryptographic file checksums (e.g., SHA-256) for all raw files.
-- **Planning Constraint:** Large datasets will not be downloaded unnecessarily during the planning phase.
+  - Cryptographic file checksums (SHA-256) calculated locally after any future authorized acquisition (required for integrity/reproducibility tracking, **never** represented as proof of upstream authenticity).
+- **Planning & Governance Constraints (Decisions A–C):**
+  - **Dataset Acquisition (`NOT AUTHORIZED`):** Do not download the Kaggle mirror or original archive; dataset acquisition requires: (1) completion of Decision A's pre-acquisition provenance, terms, NASA/JPL usage, and mirror-integrity investigation, (2) resolution of Decision B's repository-versus-dataset licensing issue, and (3) explicit project-owner authorization.
+  - **Licensing (`UNRESOLVED`):** Upstream README (`Apache 2.0`) and `LICENSE.txt` (`Caltech/JPL BSD-style`) conflict; do not assume one license, keep repository source-code licensing distinct from dataset licensing, and do not redistribute dataset files without established permission.
+  - **Phase 1B Scope (`AUTHORIZED FOR PREPARATION ONLY`; Empirical Execution `DEFERRED`):** Designing validation checklists, integrity checks, sample-feasibility calculations, and validation output schemas is authorized; downloading/extracting real NASA datasets and running empirical array validation are **NOT AUTHORIZED** (`ADR-0002`, `ADR-0004`). Per `ADR-0005`, Synthetic-Data MVP implementation using explicitly labeled, deterministic synthetic telemetry is **AUTHORIZED** after governance verification.
 
 ## Data Validation
 
 All ingested telemetry will pass automated validation before processing:
 - **Schema & Type Integrity:** Verify expected columns, data types, channel identifiers, and unit consistency.
-- **File Integrity:** Verify file readability, non-zero size, and SHA-256 checksums against recorded manifests.
+- **File Integrity:** Verify file readability, non-zero size, and local SHA-256 checksums against recorded manifests (without treating local hashes as proof of upstream authenticity).
 - **Timestamp Checks:** Check for monotonic timestamp ordering, duplicate timestamps, and timezone/epoch consistency.
 - **Sampling & Value Checks:** Flag inconsistent sampling intervals, missing values (`NaN`/`null`), infinite values, and out-of-range sensor artifacts.
 - **Failure Handling:** Validation failures will be logged with exact file, channel, and timestamp details; corrupted records will be isolated rather than silently dropped.
-- **Mandatory Phase 1 Local Audit (`DEC-M1`–`DEC-M7`):** Upon authorized dataset acquisition, verify SHA-256 checksums, empirical `train`/`test` min/max/median/MAD/`NaN`/`Inf` distributions (`col 0` and `cols 1..D-1`), `{0, 1}` command-column integrity, `num_values == len(test)`, varying per-channel `num_values` and absence of shared clock metadata, sufficient `train` length for 80/20 split + purge gap $\Delta_{\text{purge}} \ge \max(p_{\max}, W_{\max})$, and `labeled_anomalies.csv` duplicate/overlap/bounds structure (including SMAP `P-2`). Published external claims (e.g., SMAP/MSL `[-1, 1]` test-set pre-scaling and `P-2` duplicate rows) are **unverified locally pending Phase 1 audit**.
+- **Phase 1A Findings & Phase 1B Verification Plan (`DEC-M1`–`DEC-M7`):**
+  - **Phase 1A Accepted Findings (Metadata, CSV, and Code Audit):** `P-2` appears twice in `labeled_anomalies.csv` with conflicting overlapping intervals (exclude `P-2` from primary channel-level aggregates, report a separated coalesced-union sensitivity analysis, and preserve original annotation provenance); the published `496,444` evaluated values include `P-2` twice vs. `488,495` unique-channel evaluated values from the audited results CSV (distinguish both without silent substitution); `D-12` and `T-9` exhibit particularly short implied training lengths; verified original Telemanom code does not normalize loaded arrays, shuffles training windows (potential validation leakage), and optimizes thresholds on test windows (noncausal evaluation); and the SMAP/MSL distributed benchmark cannot presently support verified synchronized cross-channel analysis or physical root-cause attribution (a dataset-specific limitation, not a universal spacecraft telemetry limitation).
+  - **Phase 1B Empirical Array Audit (Preparation Authorized; Empirical Execution `NOT AUTHORIZED`):** While the upstream README documents test-set min/max scaling, **actual array scaling bounds remain unverified**. Upon future authorized dataset acquisition and Phase 1B empirical execution, verify empirical `train`/`test` min/max/median/MAD/`NaN`/`Inf` distributions (`col 0` and `cols 1..D-1`), `{0, 1}` command-column integrity, `num_values == len(test)`, varying per-channel `num_values` and absence of shared clock metadata, and per-baseline / per-$\alpha$ fitting and calibration feasibility (especially for `D-12` and `T-9`, excluding unsupported combinations from primary claims).
 
 ## Data Processing
 

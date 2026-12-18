@@ -4,7 +4,7 @@
 ## Project Identity
 Name: ORBIT
 Domain: Aerospace AI and Spacecraft Intelligence
-Status: Planning and architecture phase.
+Status: Synthetic-Data MVP phase (authorized per `ADR-0005`; real NASA dataset acquisition and empirical validation deferred).
 
 ## Primary Objective
 Develop a modular, research-oriented platform for spacecraft telemetry analysis, anomaly detection, incident investigation, and evidence-based engineering decision support.
@@ -66,10 +66,9 @@ After each task, report:
 
 Keep reports concise.
 
-## Current Restriction
+## Current Permissions & Restrictions (`ADR-0005`)
 
-ORBIT is currently in the planning phase.
+ORBIT has transitioned from planning-only to the **Synthetic-Data MVP** phase.
 
-Do not create application code, backend services,
-frontend components, database schemas, or ML models
-until explicitly authorised.
+- **Permitted (after governance verification):** Implementing Synthetic-Data MVP application code, backend services, frontend components, synthetic telemetry generators, and baseline/evaluation interfaces aligned with `DEC-M1`–`DEC-M7` and `docs/ARCHITECTURE.md`.
+- **Prohibited / Deferred:** Downloading or extracting real NASA SMAP/MSL datasets (`ADR-0002`), running Phase 1B empirical array validation (`ADR-0004`), redistributing third-party datasets (`ADR-0003`), or presenting synthetic-data outputs as empirical NASA benchmark results.

@@ -8,7 +8,7 @@ ORBIT is a research-oriented aerospace intelligence platform designed to analyse
 
 ## Development Status
 
-Project initialization and planning.
+Synthetic-Data MVP implementation. The Python backend and Next.js mission-control dashboard are runnable locally; all telemetry and analysis results are explicitly synthetic.
 
 ## Documentation
 
@@ -32,6 +32,8 @@ Project initialization and planning.
 - Explainable anomaly detection.
 - Human-supervised decision support.
 
-## Status
+## Run locally
 
-Planning phase. No application implementation yet.
+Start the backend with `python3 -m backend.api.server`, then start the dashboard with `cd frontend && pnpm dev`. Open `http://127.0.0.1:3000`.
+
+See [Dashboard](docs/DASHBOARD.md) and [API](docs/API.md) for the complete startup and endpoint instructions.

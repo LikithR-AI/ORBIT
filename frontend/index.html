@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>ORBIT — Spacecraft Intelligence Workspace (Synthetic-Data MVP)</title>
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">ORBIT</span>
+                <span class="badge badge-info">SYNTHETIC-DATA MVP</span>
+            </div>
+            <div class="topbar-controls">
+                <label class="control-inline">
+                    API URL:
+                    <input
+                        id="api-base-url"
+                        type="text"
+                        value="http://127.0.0.1:8000"
+                        aria-label="Backend API Base URL"
+                    />
+                </label>
+                <span id="api-status-pill" class="badge badge-unknown">CHECKING...</span>
+                <button id="theme-toggle" class="btn btn-secondary" type="button">Dark UI</button>
+            </div>
+        </header>
+
+        <div class="layout">
+            <aside class="sidebar">
+                <section class="panel">
+                    <h2>Run Synthetic Analysis</h2>
+                    <form id="analysis-form">
+                        <label>
+                            Spacecraft ID
+                            <input id="input-spacecraft" type="text" value="ORBIT-SYNTH-01" required />
+                        </label>
+                        <label>
+                            Seed
+                            <input id="input-seed" type="number" value="42" required />
+                        </label>
+                        <label>
+                            Detector Method
+                            <select id="input-detector">
+                                <option value="robust_mad">robust_mad</option>
+                                <option value="statistical_threshold">statistical_threshold</option>
+                                <option value="causal_change">causal_change</option>
+                            </select>
+                        </label>
+                        <label class="checkbox-row">
+                            <input id="input-anomalies" type="checkbox" checked />
+                            Inject Synthetic Anomalies
+                        </label>
+                        <button id="run-btn" class="btn btn-primary" type="submit">Run Analysis</button>
+                    </form>
+                    <div id="run-feedback" class="feedback" role="status"></div>
+                </section>
+
+                <nav class="nav-list" aria-label="Workspaces">
+                    <button class="nav-btn active" data-tab="fleet">1. Fleet Overview</button>
+                    <button class="nav-btn" data-tab="spacecraft">2. Spacecraft &amp; Digital Twin</button>
+                    <button class="nav-btn" data-tab="telemetry">3. Telemetry Analysis</button>
+                    <button class="nav-btn" data-tab="incidents">4. Incident Explorer</button>
+                    <button class="nav-btn" data-tab="health">5. Spacecraft Health</button>
+                    <button class="nav-btn" data-tab="reasoning">6. Rule-Based Reasoning</button>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+                <section id="tab-fleet" class="tab-panel active"></section>
+                <section id="tab-spacecraft" class="tab-panel"></section>
+                <section id="tab-telemetry" class="tab-panel"></section>
+                <section id="tab-incidents" class="tab-panel"></section>
+                <section id="tab-health" class="tab-panel"></section>
+                <section id="tab-reasoning" class="tab-panel"></section>
+            </main>
+        </div>
+
+        <script type="module" src="app.js"></script>
+    </body>
+</html>
