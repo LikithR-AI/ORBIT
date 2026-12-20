@@ -249,7 +249,9 @@ class OrbitApiService:
                     "subsystem_health": subsystem_health,
                     "detection_count": 0,
                     "incident_count": 0,
-                    "run_id": None,
+                    # Preserve the fleet-summary string contract while making
+                    # the absence of telemetry analysis explicit.
+                    "run_id": "NOT_ANALYZED",
                     "provenance": "OPERATOR_SUPPLIED",
                 }
             )
