@@ -34,6 +34,7 @@ class TestEndToEndIntegration(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.service = OrbitApiService()
+        cls.token = cls.service.register_user("integration.test", "SecurePass123")["token"]
         cls.server = create_server(host="127.0.0.1", port=0, service=cls.service)
         cls.port = cls.server.server_address[1]
         cls.base_url = f"http://127.0.0.1:{cls.port}"
@@ -51,6 +52,7 @@ class TestEndToEndIntegration(unittest.TestCase):
     ) -> tuple[int, dict[str, Any]]:
         data: bytes | None = None
         headers: dict[str, str] = {}
+        headers["Authorization"] = f"Bearer {self.token}"
         if body is not None:
             raw = body if isinstance(body, str) else json.dumps(body)
             data = raw.encode("utf-8")

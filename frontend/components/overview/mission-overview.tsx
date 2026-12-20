@@ -54,14 +54,14 @@ export function MissionOverview() {
     return (
         <PageBody className="relative">
             <section className="glass-panel relative min-h-[360px] overflow-hidden rounded-2xl p-6 md:p-8 xl:p-10">
-                <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.82fr)] lg:items-center">
-                    <div className="flex max-w-2xl flex-col gap-6">
+                <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.82fr)] lg:gap-10">
+                    <div className="relative z-10 flex max-w-2xl flex-col gap-6">
                         <div className="flex items-center gap-2">
                             <span className="size-1.5 rounded-full bg-primary shadow-[0_0_16px_rgba(216,121,255,0.9)]" />
                             <p className="section-kicker">Mission intelligence / live workspace</p>
                         </div>
                         <div className="flex flex-col gap-4">
-                            <h1 className="max-w-xl text-balance text-4xl font-medium leading-[1.04] tracking-[-0.045em] md:text-6xl">
+                            <h1 className="max-w-xl text-balance text-3xl font-medium leading-[1.04] tracking-[-0.045em] md:text-6xl">
                                 See what your spacecraft is telling you.
                             </h1>
                             <p className="max-w-xl text-pretty text-sm leading-7 text-muted-foreground md:text-base">
@@ -89,7 +89,11 @@ export function MissionOverview() {
                         </p>
                     </div>
 
-                    <div className="relative hidden h-[270px] overflow-visible lg:block" role="img" aria-label="Illustrative modular space station">
+                    <div
+                        className="relative z-0 -mt-16 h-[220px] overflow-visible sm:h-[260px] lg:mt-0 lg:h-[270px]"
+                        role="img"
+                        aria-label="Illustrative modular space station"
+                    >
                         <img
                             src="/orbit-space-station.png"
                             alt="Illustrative modular space station with solar arrays"
@@ -123,10 +127,11 @@ export function MissionOverview() {
                 />
             </section>
 
-            <div className="grid gap-7 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
+            <div className="grid min-w-0 gap-7 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
                 <Panel
                     title="Fleet overview"
                     meta={<ProvenanceBadge provenance="synthetic" subject="Telemetry" />}
+                    className="min-w-0"
                     bodyClassName="gap-5"
                 >
                     <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -186,7 +191,11 @@ export function MissionOverview() {
                     </DataState>
                 </Panel>
 
-                <Panel title="Evidence posture" meta={<span className="section-kicker text-[10px] text-muted-foreground">Evidence-led</span>}>
+                <Panel
+                    title="Evidence posture"
+                    meta={<span className="section-kicker text-[10px] text-muted-foreground">Evidence-led</span>}
+                    className="min-w-0"
+                >
                     <div className="flex flex-col gap-4">
                         <div className="rounded-lg border border-primary/15 bg-primary/[0.045] p-4">
                             <p className="section-kicker text-[10px]">Rule-based reasoning</p>

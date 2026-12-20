@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from http.server import ThreadingHTTPServer
+import os
 
 from backend.api.routes import make_handler
 from backend.api.service import OrbitApiService
@@ -14,14 +15,17 @@ def create_server(
     service: OrbitApiService | None = None,
 ) -> ThreadingHTTPServer:
     """Create a ThreadingHTTPServer bound to the ORBIT API handler."""
-    svc = service or OrbitApiService()
+    database_url = os.environ.get("DATABASE_URL") or os.environ.get("ORBIT_DB_PATH", "artifacts/orbit.sqlite3")
+    svc = service or OrbitApiService(database_url)
     handler_cls = make_handler(svc)
     return ThreadingHTTPServer((host, port), handler_cls)
 
 
 def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
     """Start the ORBIT HTTP API server and block until interrupted."""
-    server = create_server(host=host, port=port)
+    resolved_host = os.environ.get("HOST", host)
+    resolved_port = int(os.environ.get("PORT", str(port)))
+    server = create_server(host=resolved_host, port=resolved_port)
     try:
         server.serve_forever()
     finally:

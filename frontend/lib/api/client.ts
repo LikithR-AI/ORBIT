@@ -1,5 +1,6 @@
 import { PROXY_PREFIX } from './endpoints'
 import { ContractError } from './parse'
+import { getAuthToken } from '@/lib/auth'
 
 export type ApiErrorKind = 'not_configured' | 'unreachable' | 'not_found' | 'http' | 'contract'
 
@@ -17,7 +18,10 @@ export class OrbitApiError extends Error {
 export async function orbitFetch<T>(path: string, parse: (data: unknown) => T): Promise<T> {
   let res: Response
   try {
-    res = await fetch(`${PROXY_PREFIX}${path}`, { headers: { Accept: 'application/json' } })
+    const headers: Record<string, string> = { Accept: 'application/json' }
+    const token = getAuthToken()
+    if (token) headers.Authorization = `Bearer ${token}`
+    res = await fetch(`${PROXY_PREFIX}${path}`, { headers })
   } catch {
     throw new OrbitApiError('unreachable', 'The ORBIT API proxy could not be reached.')
   }

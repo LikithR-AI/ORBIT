@@ -6,9 +6,16 @@ import dataclasses
 from enum import Enum
 from typing import Any
 
-from backend.api.models import AnalysisRequest, ApiError
+from backend.api.models import (
+    AnalysisRequest,
+    ApiError,
+    AssistantRequest,
+    MLExperimentRequest,
+    SatelliteRegistrationRequest,
+)
+from backend.satellites import SatelliteChannel, SatelliteProfile
 
-_VALID_DETECTORS = ("robust_mad", "statistical_threshold", "causal_change")
+_VALID_DETECTORS = ("robust_mad", "statistical_threshold", "causal_change", "neural_classifier")
 _VALID_NORMS = ("robust_mad_z", "zscore")
 
 
@@ -67,6 +74,77 @@ def parse_analysis_request(payload: Any) -> AnalysisRequest:
         temporal_gap=temporal_gap,
         enable_anomalies=enable_anomalies,
     )
+
+
+def parse_assistant_request(payload: Any) -> AssistantRequest:
+    """Validate a bounded, plain-text assistant request."""
+    if not isinstance(payload, dict):
+        raise ApiError(400, "INVALID_JSON", "Request body must be a JSON object.")
+    query = payload.get("query")
+    if not isinstance(query, str) or not query.strip():
+        raise ApiError(400, "INVALID_PARAMETER", "query must be a non-empty string.")
+    query = query.strip()
+    if len(query) > 1000:
+        raise ApiError(400, "INVALID_PARAMETER", "query must be at most 1000 characters.")
+    if any(ord(char) < 32 and char not in "\t\n\r" for char in query):
+        raise ApiError(400, "INVALID_PARAMETER", "query contains unsupported control characters.")
+
+    spacecraft_id = payload.get("spacecraft_id")
+    if spacecraft_id is not None:
+        if not isinstance(spacecraft_id, str) or not spacecraft_id.strip() or len(spacecraft_id) > 64:
+            raise ApiError(400, "INVALID_PARAMETER", "spacecraft_id must be a non-empty string of at most 64 characters.")
+        spacecraft_id = spacecraft_id.strip()
+    return AssistantRequest(query=query, spacecraft_id=spacecraft_id)
+
+
+def parse_ml_experiment_request(payload: Any) -> MLExperimentRequest:
+    """Validate the bounded synthetic ML experiment request."""
+    if not isinstance(payload, dict):
+        raise ApiError(400, "INVALID_JSON", "Request body must be a JSON object.")
+    seed = payload.get("seed", 42)
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        raise ApiError(400, "INVALID_PARAMETER", "seed must be an integer.")
+    return MLExperimentRequest(seed=seed)
+
+
+def parse_satellite_registration_request(payload: Any) -> SatelliteRegistrationRequest:
+    """Validate operator-supplied metadata without accepting telemetry values."""
+    if not isinstance(payload, dict):
+        raise ApiError(400, "INVALID_JSON", "Request body must be a JSON object.")
+    try:
+        raw_channels = payload.get("channels", [])
+        if not isinstance(raw_channels, list):
+            raise ValueError("channels must be an array")
+        channels = tuple(
+            SatelliteChannel(
+                channel_id=channel.get("channel_id", channel.get("id")),
+                name=channel.get("name", channel.get("channel_id", channel.get("id"))),
+                subsystem=channel.get("subsystem"),
+                unit=channel.get("unit"),
+                sampling_interval_s=channel.get("sampling_interval_s"),
+                description=channel.get("description"),
+            )
+            for channel in raw_channels
+            if isinstance(channel, dict)
+        )
+        if len(channels) != len(raw_channels):
+            raise ValueError("every channel must be an object")
+        orbit = payload.get("orbit")
+        if orbit is not None and not isinstance(orbit, dict):
+            raise ValueError("orbit must be an object or null")
+        profile = SatelliteProfile(
+            spacecraft_id=payload.get("spacecraft_id", payload.get("id")),
+            name=payload.get("name"),
+            operator=payload.get("operator", ""),
+            mission=payload.get("mission"),
+            description=payload.get("description"),
+            spacecraft_type=payload.get("spacecraft_type"),
+            orbit=orbit,
+            channels=channels,
+        )
+    except (TypeError, ValueError) as exc:
+        raise ApiError(400, "INVALID_PARAMETER", str(exc)) from exc
+    return SatelliteRegistrationRequest(profile=profile)
 
 
 def to_json_compatible(obj: Any) -> Any:

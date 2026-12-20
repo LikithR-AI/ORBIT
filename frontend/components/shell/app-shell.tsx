@@ -1,7 +1,7 @@
 "use client";
 
-import { useApiStatus, useFleet } from "@/lib/api/hooks";
 import { GlassSelect } from "@/components/shared/glass-select";
+import { useApiStatus, useFleet } from "@/lib/api/hooks";
 import { useSelectedSpacecraft, withSelection } from "@/lib/use-selected-spacecraft";
 import { cn } from "@/lib/utils";
 import {
@@ -11,32 +11,37 @@ import {
     Globe2,
     HeartPulse,
     LayoutDashboard,
+    MessageSquareText,
+    MoreHorizontal,
+    Plus,
+    LogOut,
     Satellite,
     Siren,
-    Sparkles,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { clearLocalSession, getLocalSession } from "@/lib/auth";
 
 export const NAV = [
     { href: "/", label: "Mission Overview", icon: LayoutDashboard },
     { href: "/fleet", label: "Earth & Fleet", icon: Globe2 },
+    { href: "/satellites", label: "Add Satellite", icon: Satellite },
     { href: "/spacecraft", label: "Spacecraft Workspace", icon: Satellite },
     { href: "/telemetry", label: "Telemetry Analysis", icon: Activity },
     { href: "/incidents", label: "Incident Explorer", icon: Siren },
     { href: "/health", label: "Spacecraft Health", icon: HeartPulse },
     { href: "/reasoning", label: "Reasoning & Investigation", icon: BrainCircuit },
+    { href: "/assistant", label: "AI Assistant", icon: MessageSquareText },
     { href: "/reports", label: "Engineering Reports", icon: FileText },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
     return (
-        <div className="relative flex h-dvh flex-col overflow-hidden bg-background">
+        <div className="mission-background relative flex h-dvh flex-col overflow-hidden">
             <div aria-hidden className="mission-grid pointer-events-none absolute inset-0 opacity-40" />
             <TopBar />
             <div className="flex min-h-0 flex-1">
-                <SideNav />
                 <main id="main" className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">
                     {children}
                 </main>
@@ -45,61 +50,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
 }
 
-function SideNav() {
-    const pathname = usePathname();
-    const { selectedId } = useSelectedSpacecraft();
-    return (
-        <nav
-            aria-label="Primary"
-            className="glass-panel-muted z-10 hidden w-64 shrink-0 flex-col border-y-0 border-l-0 border-r lg:flex"
-        >
-            <div className="flex items-center gap-2 px-5 pb-2 pt-6">
-                <Sparkles className="size-3.5 text-primary" aria-hidden />
-                <span className="section-kicker text-[10px] text-muted-foreground">Mission workspace</span>
-            </div>
-            <ul className="flex flex-col gap-1 p-3">
-                {NAV.map(({ href, label, icon: Icon }) => {
-                    const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-                    return (
-                        <li key={href}>
-                            <Link
-                                href={withSelection(href, selectedId)}
-                                aria-current={active ? "page" : undefined}
-                                className={cn(
-                                    "interactive-glass flex items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm transition-colors",
-                                    active
-                                        ? "border-primary/20 bg-sidebar-accent text-foreground"
-                                        : "text-muted-foreground hover:text-foreground",
-                                )}
-                            >
-                                <Icon className={cn("size-4", active && "text-primary")} aria-hidden />
-                                {label}
-                            </Link>
-                        </li>
-                    );
-                })}
-            </ul>
-            <div className="m-3 mt-auto flex flex-col gap-2 rounded-lg border border-degraded/20 bg-degraded/5 p-4 text-xs leading-relaxed text-muted-foreground">
-                <p className="font-mono uppercase tracking-[0.16em] text-degraded">Synthetic telemetry</p>
-                <p>
-                    ORBIT analyses synthetic data. Orbits shown are illustrative. Analysis proposes; engineers retain
-                    authority. No commands are issued to any spacecraft.
-                </p>
-            </div>
-        </nav>
-    );
-}
-
 function TopBar() {
-    const pathname = usePathname();
     const { selectedId, setSelectedId } = useSelectedSpacecraft();
     const fleet = useFleet();
     const status = useApiStatus();
+    const [menuOpen, setMenuOpen] = useState(false);
+    const session = getLocalSession();
 
     const apiState = status.data ? "online" : status.error ? status.error.kind : "checking";
     const apiLabel =
         apiState === "online"
-            ? `API online${status.data?.version ? ` · v${status.data.version}` : ""}`
+            ? `API online${status.data?.version ? ` · ${status.data.version.startsWith("v") ? status.data.version : `v${status.data.version}`}` : ""}`
             : apiState === "not_configured"
               ? "API not configured"
               : apiState === "checking"
@@ -157,29 +118,57 @@ function TopBar() {
                         />
                         {apiLabel}
                     </span>
+                    <Link href={withSelection("/satellites", selectedId)} className="inline-flex h-8 items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-2.5 text-xs font-medium text-primary hover:bg-primary/20">
+                        <Plus className="size-3.5" aria-hidden />
+                        <span className="hidden sm:inline">Satellite</span>
+                    </Link>
+                    <div className="relative">
+                        <button
+                            type="button"
+                            aria-label="Open workspace options"
+                            aria-expanded={menuOpen}
+                            aria-haspopup="menu"
+                            onClick={() => setMenuOpen(open => !open)}
+                            className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background/50 text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                        >
+                            <MoreHorizontal className="size-4" aria-hidden />
+                        </button>
+                        {menuOpen ? <WorkspaceMenu selectedId={selectedId} username={session?.username ?? null} onClose={() => setMenuOpen(false)} /> : null}
+                    </div>
                 </div>
             </div>
-            <nav
-                aria-label="Sections"
-                className="flex gap-1 overflow-x-auto border-t border-border/70 px-2 py-2 lg:hidden"
-            >
-                {NAV.map(({ href, label }) => {
-                    const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-                    return (
-                        <Link
-                            key={href}
-                            href={withSelection(href, selectedId)}
-                            aria-current={active ? "page" : undefined}
-                            className={cn(
-                                "whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs",
-                                active ? "bg-sidebar-accent text-foreground" : "text-muted-foreground",
-                            )}
-                        >
-                            {label}
-                        </Link>
-                    );
-                })}
-            </nav>
         </header>
+    );
+}
+
+function WorkspaceMenu({ selectedId, username, onClose }: { selectedId: string | null; username: string | null; onClose: () => void }) {
+    const router = useRouter();
+    const menuRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const close = (event: PointerEvent) => {
+            if (!menuRef.current?.contains(event.target as Node)) onClose();
+        };
+        document.addEventListener("pointerdown", close);
+        return () => document.removeEventListener("pointerdown", close);
+    }, [onClose]);
+    return (
+        <div ref={menuRef} role="menu" aria-label="Workspace options" className="absolute right-0 top-10 z-50 w-64 rounded-lg border border-border bg-popover p-2 shadow-2xl">
+            <div className="border-b border-border/70 px-3 pb-2 pt-1">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Workspace options</p>
+                {username ? <p className="mt-1 truncate text-xs text-foreground">Signed in as {username}</p> : null}
+            </div>
+            <div className="flex flex-col gap-1 py-2">
+                {NAV.map(({ href, label, icon: Icon }) => (
+                    <Link key={href} href={withSelection(href, selectedId)} role="menuitem" onClick={onClose} className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">
+                        <Icon className="size-4 text-primary" aria-hidden />
+                        {label}
+                    </Link>
+                ))}
+            </div>
+            <button type="button" role="menuitem" onClick={() => { clearLocalSession(); onClose(); router.replace('/login'); }} className="flex w-full items-center gap-3 border-t border-border/70 px-3 py-2.5 text-sm text-critical hover:bg-critical/10">
+                <LogOut className="size-4" aria-hidden />
+                Sign out
+            </button>
+        </div>
     );
 }

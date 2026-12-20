@@ -6,6 +6,7 @@ const provenanceLabel: Record<Provenance, string> = {
   simulated: 'Simulated',
   illustrative: 'Illustrative',
   verified: 'Verified',
+  operator_supplied: 'Operator supplied',
   unknown: 'Provenance unknown',
 }
 

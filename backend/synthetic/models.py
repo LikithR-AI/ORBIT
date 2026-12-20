@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Literal
 
+from backend.indices import require_discrete_integer
+
 
 class Subsystem(str, Enum):
     """Supported synthetic spacecraft subsystems."""
@@ -38,10 +40,16 @@ class AnomalyScenario:
     command_index: int = 0  # 0-based index into command columns for contextual mismatch
 
     def __post_init__(self) -> None:
-        if self.start < 1 or self.end < self.start:
+        start = require_discrete_integer(self.start, "start", minimum=1)
+        end = require_discrete_integer(self.end, "end", minimum=1)
+        command_index = require_discrete_integer(self.command_index, "command_index", minimum=0)
+        if end < start:
             raise ValueError(
                 f"Invalid inclusive interval [{self.start}, {self.end}] for {self.channel_id}"
             )
+        object.__setattr__(self, "start", start)
+        object.__setattr__(self, "end", end)
+        object.__setattr__(self, "command_index", command_index)
 
 
 @dataclass(frozen=True)
@@ -62,10 +70,9 @@ class ChannelConfig:
     command_effect: float = 0.15
 
     def __post_init__(self) -> None:
-        if self.train_length < 1 or self.test_length < 1:
-            raise ValueError(f"Channel {self.channel_id} lengths must be >= 1")
-        if self.num_command_cols < 0:
-            raise ValueError(f"Channel {self.channel_id} num_command_cols must be >= 0")
+        object.__setattr__(self, "train_length", require_discrete_integer(self.train_length, "train_length", minimum=1))
+        object.__setattr__(self, "test_length", require_discrete_integer(self.test_length, "test_length", minimum=1))
+        object.__setattr__(self, "num_command_cols", require_discrete_integer(self.num_command_cols, "num_command_cols", minimum=0))
 
 
 @dataclass(frozen=True)
@@ -87,6 +94,14 @@ class GroundTruthInterval:
     end: int
     scenario_type: AnomalyScenarioType
     severity: str
+
+    def __post_init__(self) -> None:
+        start = require_discrete_integer(self.start, "start", minimum=1)
+        end = require_discrete_integer(self.end, "end", minimum=1)
+        if end < start:
+            raise ValueError(f"Invalid inclusive interval [{start}, {end}]")
+        object.__setattr__(self, "start", start)
+        object.__setattr__(self, "end", end)
 
     @property
     def length(self) -> int:

@@ -6,6 +6,7 @@ from backend.detection.detectors import (
     RobustMadDetector,
     StatisticalThresholdDetector,
 )
+from backend.detection.neural import NeuralClassifierDetector
 from backend.detection.models import (
     DetectedAnomaly,
     DetectionReport,
@@ -20,4 +21,5 @@ __all__ = [
     "DetectorConfig",
     "RobustMadDetector",
     "StatisticalThresholdDetector",
+    "NeuralClassifierDetector",
 ]

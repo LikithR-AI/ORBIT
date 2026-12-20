@@ -113,6 +113,14 @@ class TestSyntheticTelemetryEngine(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.engine.generate(cfg)
 
+    def test_synthetic_sequence_lengths_and_anomaly_indices_are_integers(self) -> None:
+        with self.assertRaises(ValueError):
+            ChannelConfig("CH", Subsystem.EPS, "V", 10.5, 5)
+        with self.assertRaises(ValueError):
+            ChannelConfig("CH", Subsystem.EPS, "V", True, 5)
+        with self.assertRaises(ValueError):
+            AnomalyScenario("CH", AnomalyScenarioType.POINT_SPIKE, 1.5, 2, 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
