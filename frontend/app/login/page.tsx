@@ -1,10 +1,18 @@
 'use client'
 
-import { useState, type FormEvent } from 'react'
+import { Suspense, useState, type FormEvent } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { loginUser, registerUser } from '@/lib/auth'
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<main className="login-background flex min-h-dvh items-center justify-center px-4 py-10"><p className="font-mono text-xs text-muted-foreground">Loading secure access…</p></main>}>
+      <LoginForm />
+    </Suspense>
+  )
+}
+
+function LoginForm() {
   const router = useRouter()
   const params = useSearchParams()
   const [username, setUsername] = useState('')
