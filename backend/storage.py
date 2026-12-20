@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from threading import RLock
 from typing import Any
+from contextlib import contextmanager
 
 
 def utc_now() -> str:
@@ -47,8 +48,26 @@ class OrbitDatabase:
     def persistent(self) -> bool:
         return self.path != ":memory:"
 
+    @property
+    def storage_mode(self) -> str:
+        if self._postgres:
+            return "postgresql"
+        return "sqlite_persistent" if self.persistent else "in_memory_test"
+
+    @contextmanager
+    def _transaction(self):
+        """Commit without closing the long-lived PostgreSQL connection."""
+        with self._lock:
+            try:
+                yield
+            except Exception:
+                self._connection.rollback()
+                raise
+            else:
+                self._connection.commit()
+
     def _create_schema(self) -> None:
-        with self._lock, self._connection:
+        with self._transaction():
             if self._postgres:
                 for statement in (
                     "CREATE TABLE IF NOT EXISTS users (id BIGSERIAL PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at TEXT NOT NULL)",
@@ -84,7 +103,7 @@ class OrbitDatabase:
 
     def create_user(self, username: str, password_hash: str) -> int | None:
         try:
-            with self._lock, self._connection:
+            with self._transaction():
                 if self._postgres:
                     cursor = self._connection.execute(
                         "INSERT INTO users (username, password_hash, created_at) VALUES (%s, %s, %s) RETURNING id",
@@ -113,7 +132,7 @@ class OrbitDatabase:
             ).fetchone()
 
     def create_session(self, token_hash: str, user_id: int, expires_at: str) -> None:
-        with self._lock, self._connection:
+        with self._transaction():
             query = "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (%s, %s, %s, %s)" if self._postgres else "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)"
             self._connection.execute(
                 query,
@@ -121,7 +140,7 @@ class OrbitDatabase:
             )
 
     def get_session_user(self, token_hash: str) -> sqlite3.Row | None:
-        with self._lock, self._connection:
+        with self._transaction():
             placeholder = "%s" if self._postgres else "?"
             self._connection.execute(f"DELETE FROM sessions WHERE expires_at <= {placeholder}", (utc_now(),))
             return self._connection.execute(
@@ -134,12 +153,12 @@ class OrbitDatabase:
             ).fetchone()
 
     def revoke_session(self, token_hash: str) -> None:
-        with self._lock, self._connection:
+        with self._transaction():
             placeholder = "%s" if self._postgres else "?"
             self._connection.execute(f"DELETE FROM sessions WHERE token_hash = {placeholder}", (token_hash,))
 
     def save_satellite(self, spacecraft_id: str, payload: dict[str, Any], user_id: int | None = None) -> None:
-        with self._lock, self._connection:
+        with self._transaction():
             placeholder = "%s" if self._postgres else "?"
             self._connection.execute(
                 f"""

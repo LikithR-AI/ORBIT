@@ -85,7 +85,7 @@ class OrbitApiService:
             "service": "orbit-synthetic-mvp-api",
             "api_version": API_VERSION,
             "is_synthetic": True,
-            "storage_mode": "sqlite_persistent" if self._database.persistent else "in_memory_test",
+            "storage_mode": self._database.storage_mode,
         }
 
     def get_api_info(self) -> dict[str, Any]:
