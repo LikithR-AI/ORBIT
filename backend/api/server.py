@@ -21,7 +21,7 @@ def create_server(
     return ThreadingHTTPServer((host, port), handler_cls)
 
 
-def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
+def run_server(host: str = "0.0.0.0", port: int = 8000) -> None:
     """Start the ORBIT HTTP API server and block until interrupted."""
     resolved_host = os.environ.get("HOST", host)
     resolved_port = int(os.environ.get("PORT", str(port)))
