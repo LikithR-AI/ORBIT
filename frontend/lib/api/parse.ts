@@ -155,6 +155,7 @@ export function parseFleetSummary(data: unknown): FleetSummary {
         const subsystemHealth = isObj(rawHealth)
             ? Object.fromEntries(Object.entries(rawHealth).map(([key, value]) => [key, parseHealthState(value)]))
             : {};
+        const rawRunId = pick(raw, "run_id", "runId");
         return {
             spacecraftId: requireStr(raw, "spacecraft_id", "spacecraft_id", "spacecraftId"),
             name: str(pick(raw, "name")) ?? requireStr(raw, "spacecraft_id", "spacecraft_id", "spacecraftId"),
@@ -163,7 +164,7 @@ export function parseFleetSummary(data: unknown): FleetSummary {
             subsystemHealth,
             detectionCount: requireNum(raw, "detection_count", "detection_count", "detectionCount"),
             incidentCount: requireNum(raw, "incident_count", "incident_count", "incidentCount"),
-            runId: requireStr(raw, "run_id", "run_id", "runId"),
+            runId: rawRunId === null || rawRunId === undefined ? null : requireStr(raw, "run_id", "run_id", "runId"),
         };
     });
     const rawComparisons = pick(o, "subsystem_comparison_counts", "subsystemComparisonCounts");

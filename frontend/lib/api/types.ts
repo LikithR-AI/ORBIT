@@ -154,7 +154,8 @@ export interface FleetMemberSummary {
     subsystemHealth: Record<string, HealthState>;
     detectionCount: number;
     incidentCount: number;
-    runId: string;
+    /** Null when a metadata-only satellite has no analysis run yet. */
+    runId: string | null;
 }
 
 export interface FleetSummary {
