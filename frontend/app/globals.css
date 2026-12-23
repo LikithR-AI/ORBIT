@@ -57,8 +57,8 @@
 /* ORBIT is a dark-only mission environment. */
 :root {
     color-scheme: dark;
-    --orbit-font-body: "Noto Sans", "Segoe UI Variable", ui-sans-serif, system-ui, sans-serif;
-    --orbit-font-display: "Noto Sans", "Avenir Next", "Segoe UI Variable", ui-sans-serif, system-ui, sans-serif;
+    --orbit-font-body: "Noto Sans", "Segoe UI", Arial, sans-serif;
+    --orbit-font-display: "Noto Serif", Georgia, "Times New Roman", serif;
     --orbit-font-mono: "Liberation Mono", "Cascadia Code", "SFMono-Regular", ui-monospace, monospace;
     --background: #09070f;
     --foreground: #f7f0ff;
@@ -118,6 +118,8 @@
     }
     :where(h1, h2, h3, h4) {
         font-family: var(--orbit-font-display);
+        font-weight: 600;
+        letter-spacing: -0.025em;
         font-feature-settings: "ss01" 1, "cv02" 1;
     }
     :focus-visible {
@@ -199,9 +201,9 @@
     .display-title {
         font-family: var(--orbit-font-display);
         font-size: clamp(2rem, 1.35rem + 1.5vw, 3rem);
-        font-weight: 650;
-        letter-spacing: -0.045em;
-        line-height: 0.98;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1;
         text-wrap: balance;
     }
 
