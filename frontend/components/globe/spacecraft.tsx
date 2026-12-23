@@ -1,6 +1,6 @@
 'use client'
 
-import { Billboard, Line, Text } from '@react-three/drei'
+import { Line } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { type MutableRefObject, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
@@ -103,33 +103,6 @@ export function OrbitingSpacecraft({
         <mesh visible={false}>
           <sphereGeometry args={[0.04, 8, 8]} />
         </mesh>
-        <Billboard position={[0, 0.045, 0]} follow>
-          <Text
-            visible={highlighted || !dimmed}
-            anchorX="center"
-            anchorY="middle"
-            color={highlighted ? '#d879ff' : '#a99ab8'}
-            depthOffset={-1}
-            fontSize={0.009}
-            outlineColor="#02040a"
-            outlineWidth={0.0006}
-          >
-            {craft.name}
-          </Text>
-          <Text
-            visible={highlighted}
-            anchorX="center"
-            anchorY="middle"
-            color="#e5a8d4"
-            depthOffset={-1}
-            fontSize={0.0065}
-            position={[0, -0.012, 0]}
-            outlineColor="#02040a"
-            outlineWidth={0.00045}
-          >
-            {craft.orbitProvenance === 'verified' ? 'verified orbit' : `${craft.orbitProvenance} orbit`}
-          </Text>
-        </Billboard>
       </group>
     </>
   )
