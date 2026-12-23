@@ -34,6 +34,29 @@ export function getAuthToken(): string | null {
 }
 
 type AuthResponse = { token: string; username: string; expires_at: string }
+type AuthErrorResponse = {
+  error?: string | { code?: string; message?: string }
+}
+
+function authErrorMessage(payload: AuthErrorResponse | null, status: number): string {
+  const error = payload?.error
+  if (error && typeof error === 'object' && error.message) return error.message
+
+  const code = typeof error === 'string' ? error : error?.code
+  if (code === 'not_configured') {
+    return 'The ORBIT backend is not configured on this website. Set ORBIT_API_URL in Vercel and redeploy.'
+  }
+  if (code === 'unreachable' || status === 502 || status === 504) {
+    return 'The ORBIT backend cannot be reached. Check that the Render service is running and that Vercel ORBIT_API_URL is correct.'
+  }
+  if (code === 'AUTH_FAILED') {
+    return 'Invalid username or password. If this is your first login after deployment, create the account once using “Create a new operator account”.'
+  }
+  if (code === 'AUTH_REGISTRATION_FAILED') {
+    return 'This account could not be created. The username may already be registered, or the password does not meet the requirements.'
+  }
+  return `Authentication failed (HTTP ${status}).`
+}
 
 async function authRequest(path: 'login' | 'register', username: string, password: string): Promise<LocalSession> {
   const response = await fetch(`/api/orbit/auth/${path}`, {
@@ -42,9 +65,9 @@ async function authRequest(path: 'login' | 'register', username: string, passwor
     body: JSON.stringify({ username: username.trim(), password }),
     cache: 'no-store',
   })
-  const payload = await response.json().catch(() => null) as AuthResponse & { error?: { message?: string } } | null
+  const payload = await response.json().catch(() => null) as (AuthResponse & AuthErrorResponse) | null
   if (!response.ok || !payload?.token) {
-    throw new Error(payload?.error?.message ?? 'Authentication failed.')
+    throw new Error(authErrorMessage(payload, response.status))
   }
   const session: LocalSession = {
     username: payload.username,
