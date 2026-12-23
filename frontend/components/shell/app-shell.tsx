@@ -12,15 +12,14 @@ import {
     HeartPulse,
     LayoutDashboard,
     MessageSquareText,
-    MoreHorizontal,
     Plus,
     LogOut,
     Satellite,
     Siren,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { type ReactNode } from "react";
 import { clearLocalSession, getLocalSession } from "@/lib/auth";
 
 export const NAV = [
@@ -39,12 +38,15 @@ export const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
     return (
         <div className="mission-background relative flex h-dvh flex-col overflow-hidden">
-            <div aria-hidden className="mission-grid pointer-events-none absolute inset-0 opacity-40" />
+            <div aria-hidden className="mission-grid pointer-events-none absolute inset-0 z-[1] opacity-40" />
+            <div className="relative z-10 flex min-h-0 flex-1 flex-col">
             <TopBar />
             <div className="flex min-h-0 flex-1">
+                <SideNav />
                 <main id="main" className="relative min-h-0 min-w-0 flex-1 overflow-y-auto">
                     {children}
                 </main>
+            </div>
             </div>
         </div>
     );
@@ -54,8 +56,6 @@ function TopBar() {
     const { selectedId, setSelectedId } = useSelectedSpacecraft();
     const fleet = useFleet();
     const status = useApiStatus();
-    const [menuOpen, setMenuOpen] = useState(false);
-    const session = getLocalSession();
 
     const apiState = status.data ? "online" : status.error ? status.error.kind : "checking";
     const apiLabel =
@@ -77,7 +77,7 @@ function TopBar() {
                     <span className="flex size-8 items-center justify-center rounded-full border border-primary/35 bg-primary/10 text-primary transition-transform group-hover:rotate-12">
                         <span className="size-2 rounded-full bg-primary shadow-[0_0_18px_rgba(216,121,255,0.9)]" />
                     </span>
-                    <span className="font-mono text-sm font-semibold tracking-[0.3em]">ORBIT</span>
+                    <span className="font-display text-sm font-semibold tracking-[0.3em]">ORBIT</span>
                     <span className="hidden font-mono text-[10px] tracking-[0.18em] text-muted-foreground sm:inline">
                         M.01
                     </span>
@@ -122,53 +122,57 @@ function TopBar() {
                         <Plus className="size-3.5" aria-hidden />
                         <span className="hidden sm:inline">Satellite</span>
                     </Link>
-                    <div className="relative">
-                        <button
-                            type="button"
-                            aria-label="Open workspace options"
-                            aria-expanded={menuOpen}
-                            aria-haspopup="menu"
-                            onClick={() => setMenuOpen(open => !open)}
-                            className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background/50 text-muted-foreground hover:border-primary/50 hover:text-foreground"
-                        >
-                            <MoreHorizontal className="size-4" aria-hidden />
-                        </button>
-                        {menuOpen ? <WorkspaceMenu selectedId={selectedId} username={session?.username ?? null} onClose={() => setMenuOpen(false)} /> : null}
-                    </div>
                 </div>
             </div>
         </header>
     );
 }
 
-function WorkspaceMenu({ selectedId, username, onClose }: { selectedId: string | null; username: string | null; onClose: () => void }) {
+function SideNav() {
     const router = useRouter();
-    const menuRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-        const close = (event: PointerEvent) => {
-            if (!menuRef.current?.contains(event.target as Node)) onClose();
-        };
-        document.addEventListener("pointerdown", close);
-        return () => document.removeEventListener("pointerdown", close);
-    }, [onClose]);
+    const pathname = usePathname();
+    const { selectedId } = useSelectedSpacecraft();
+    const session = getLocalSession();
+
     return (
-        <div ref={menuRef} role="menu" aria-label="Workspace options" className="absolute right-0 top-10 z-50 w-64 rounded-lg border border-border bg-popover p-2 shadow-2xl">
-            <div className="border-b border-border/70 px-3 pb-2 pt-1">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Workspace options</p>
-                {username ? <p className="mt-1 truncate text-xs text-foreground">Signed in as {username}</p> : null}
+        <aside aria-label="Mission workspace navigation" className="liquid-surface flex w-16 shrink-0 flex-col border-r border-border/70 bg-sidebar/90 px-2 py-3 lg:w-64 lg:px-3">
+            <div className="mb-3 hidden border-b border-border/70 px-2 pb-3 lg:block">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Mission workspace</p>
+                {session?.username ? <p className="mt-1 truncate text-xs text-foreground">{session.username}</p> : null}
             </div>
-            <div className="flex flex-col gap-1 py-2">
-                {NAV.map(({ href, label, icon: Icon }) => (
-                    <Link key={href} href={withSelection(href, selectedId)} role="menuitem" onClick={onClose} className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">
-                        <Icon className="size-4 text-primary" aria-hidden />
-                        {label}
-                    </Link>
-                ))}
-            </div>
-            <button type="button" role="menuitem" onClick={() => { clearLocalSession(); onClose(); router.replace('/login'); }} className="flex w-full items-center gap-3 border-t border-border/70 px-3 py-2.5 text-sm text-critical hover:bg-critical/10">
-                <LogOut className="size-4" aria-hidden />
-                Sign out
+            <nav aria-label="Mission workspace" className="flex flex-1 flex-col gap-1">
+                {NAV.map(({ href, label, icon: Icon }) => {
+                    const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+                    return (
+                        <Link
+                            key={href}
+                            href={withSelection(href, selectedId)}
+                            aria-label={label}
+                            aria-current={active ? "page" : undefined}
+                            title={label}
+                            className={cn(
+                                "liquid-link flex items-center gap-3 rounded-md border px-2.5 py-2 text-sm transition-colors",
+                                active
+                                    ? "border-primary/30 bg-sidebar-accent text-foreground"
+                                    : "border-transparent text-muted-foreground hover:border-border hover:bg-sidebar-accent hover:text-foreground",
+                            )}
+                        >
+                            <Icon className={cn("size-4 shrink-0", active ? "text-primary" : "text-muted-foreground")} aria-hidden />
+                            <span className="hidden truncate lg:inline">{label}</span>
+                        </Link>
+                    );
+                })}
+            </nav>
+            <button
+                type="button"
+                onClick={() => { void clearLocalSession(); router.replace('/login'); }}
+                className="flex items-center gap-3 rounded-md border border-transparent px-2.5 py-2 text-sm text-critical hover:border-critical/30 hover:bg-critical/10"
+                aria-label="Sign out"
+                title="Sign out"
+            >
+                <LogOut className="size-4 shrink-0" aria-hidden />
+                <span className="hidden lg:inline">Sign out</span>
             </button>
-        </div>
+        </aside>
     );
 }

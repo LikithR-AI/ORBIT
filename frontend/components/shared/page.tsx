@@ -16,7 +16,7 @@ export function PageHeader({
     <header className="flex flex-col gap-5 pb-2 md:flex-row md:items-end md:justify-between">
       <div className="flex max-w-3xl flex-col gap-2">
         <p className="section-kicker">{eyebrow}</p>
-        <h1 className="text-balance text-3xl font-medium tracking-[-0.03em] md:text-4xl">{title}</h1>
+        <h1 className="display-title">{title}</h1>
         <p className="max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">{description}</p>
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
