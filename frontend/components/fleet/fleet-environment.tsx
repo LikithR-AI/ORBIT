@@ -1,6 +1,6 @@
 "use client";
 
-import { MissionGlobe } from "@/components/globe";
+import { MissionGlobe, type GlobeRenderStatus } from "@/components/globe";
 import { SatelliteRegistrationForm } from "@/components/fleet/satellite-registration-form";
 import { ProvenanceBadge, StatusPill } from "@/components/shared/badges";
 import { DataState } from "@/components/shared/data-state";
@@ -28,6 +28,7 @@ export function FleetEnvironment() {
     const [showClouds, setShowClouds] = useState(true);
     const [showRings, setShowRings] = useState(false);
     const [resetSignal, setResetSignal] = useState(0);
+    const [globeStatus, setGlobeStatus] = useState<GlobeRenderStatus>("loading");
 
     const craft = useMemo(() => (fleet.data ?? []).map(toGlobeSpacecraft), [fleet.data]);
     const selected = fleet.data?.find(s => s.id === selectedId) ?? null;
@@ -47,6 +48,7 @@ export function FleetEnvironment() {
                     showClouds={showClouds}
                     showReferenceRings={showRings}
                     resetSignal={resetSignal}
+                    onStatus={setGlobeStatus}
                 />
 
                 <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-3 p-4">
@@ -73,6 +75,23 @@ export function FleetEnvironment() {
                         </div>
                     ) : null}
                 </div>
+
+                {globeStatus !== "ready" ? (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-16 flex justify-center px-4">
+                        <div role="status" className="pointer-events-auto max-w-md rounded-md border border-degraded/40 bg-background/90 px-3 py-2 text-center backdrop-blur">
+                            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-degraded">
+                                {globeStatus === "loading" ? "Loading Earth renderer" : globeStatus === "webgl-unavailable" ? "WebGL unavailable" : "Earth renderer degraded"}
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                                {globeStatus === "loading"
+                                    ? "Loading the Earth texture assets."
+                                    : globeStatus === "webgl-unavailable"
+                                      ? "The browser could not create a WebGL context."
+                                      : "An Earth texture or shader failed, so a simplified fallback globe is shown."}
+                            </p>
+                        </div>
+                    </div>
+                ) : null}
 
                 <div
                     role="toolbar"

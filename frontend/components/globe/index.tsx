@@ -12,3 +12,4 @@ export const MissionGlobe = dynamic(() => import('./mission-globe'), {
 })
 
 export type { MissionGlobeProps } from './mission-globe'
+export type { GlobeRenderStatus } from './mission-globe'

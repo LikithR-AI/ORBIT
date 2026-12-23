@@ -2,7 +2,7 @@
 
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 const earthVertex = /* glsl */ `
@@ -74,7 +74,15 @@ const atmoFragment = /* glsl */ `
   }
 `;
 
-export function Earth({ sunDir, showClouds }: { sunDir: THREE.Vector3; showClouds: boolean }) {
+export function Earth({
+    sunDir,
+    showClouds,
+    onReady,
+}: {
+    sunDir: THREE.Vector3;
+    showClouds: boolean;
+    onReady?: () => void;
+}) {
     const [day, night, spec, clouds] = useTexture([
         "/textures/earth_atmos_2048.jpg",
         "/textures/earth_lights_2048.png",
@@ -84,6 +92,10 @@ export function Earth({ sunDir, showClouds }: { sunDir: THREE.Vector3; showCloud
     day.colorSpace = THREE.SRGBColorSpace;
     night.colorSpace = THREE.SRGBColorSpace;
     day.anisotropy = 8;
+
+    useEffect(() => {
+        onReady?.();
+    }, [onReady]);
 
     const earthUniforms = useMemo(
         () => ({
