@@ -1,15 +1,8 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-export const MissionGlobe = dynamic(() => import('./mission-globe'), {
-  ssr: false,
-  loading: () => (
-    <div role="status" className="flex size-full items-center justify-center font-mono text-xs text-muted-foreground">
-      Initialising WebGL Earth renderer
-    </div>
-  ),
-})
+// FleetEnvironment is already a Client Component. Importing the renderer directly
+// avoids a production lazy-chunk failure leaving the page on an endless loader.
+export { default as MissionGlobe } from './mission-globe'
 
 export type { MissionGlobeProps } from './mission-globe'
 export type { GlobeRenderStatus } from './mission-globe'
